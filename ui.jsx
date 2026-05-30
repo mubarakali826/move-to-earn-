@@ -39,15 +39,15 @@ function ActIcon({ type, size = 44, r = 13 }) {
   );
 }
 
-/* brand wordmark tile */
-function BrandTile({ brand, h = 92, r = 18, fontSize = 19, sub }) {
+/* gym card tile */
+function GymTile({ gym, h = 92, r = 18, fontSize = 19, sub }) {
   return (
-    <div style={{ height: h, borderRadius: r, background: brand.bg, color: brand.fg,
+    <div style={{ height: h, borderRadius: r, background: gym.bg, color: gym.fg,
       position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center', gap: 3,
       boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.07)' }}>
       <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(120% 80% at 80% 0%, rgba(255,255,255,.12), transparent 60%)' }} />
-      <span style={{ fontWeight: 700, fontSize, letterSpacing: '-.02em', position: 'relative', zIndex: 1 }}>{brand.name}</span>
+      <span style={{ fontWeight: 700, fontSize, letterSpacing: '-.02em', position: 'relative', zIndex: 1 }}>{gym.name}</span>
       {sub && <span style={{ position: 'relative', zIndex: 1, fontSize: 11.5, fontWeight: 600, opacity: .82 }}>{sub}</span>}
     </div>
   );
@@ -56,10 +56,11 @@ function BrandTile({ brand, h = 92, r = 18, fontSize = 19, sub }) {
 /* bottom tab bar */
 function TabBar({ tab, setTab }) {
   const items = [
-    { id: 'home', label: 'Home', icon: 'home' },
+    { id: 'home',     label: 'Home',     icon: 'home'     },
     { id: 'activity', label: 'Activity', icon: 'activity' },
-    { id: 'store', label: 'Rewards', icon: 'gift' },
-    { id: 'profile', label: 'Profile', icon: 'user' },
+    { id: 'map',      label: 'Map',      icon: 'mapPin'   },
+    { id: 'store',    label: 'Rewards',  icon: 'gift'     },
+    { id: 'profile',  label: 'Profile',  icon: 'user'     },
   ];
   return (
     <nav className="tabbar">
@@ -140,4 +141,4 @@ function Avatar({ name, size = 52 }) {
   );
 }
 
-Object.assign(window, { Ring, ActIcon, BrandTile, TabBar, Stat, Toast, SectionHead, Field, Avatar });
+Object.assign(window, { Ring, ActIcon, GymTile, TabBar, Stat, Toast, SectionHead, Field, Avatar });

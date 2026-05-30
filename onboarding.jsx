@@ -54,7 +54,7 @@ function Slides({ go }) {
   const slides = [
     { icon: 'activity', title: 'Move your body', body: 'Connect your watch or tracker. Every run, ride, gym session and step is counted automatically.' },
     { icon: 'bolt',     title: 'Earn credits',   body: 'Workouts convert into credits based on the calories you burn. The harder you train, the faster they stack up.' },
-    { icon: 'gift',     title: 'Redeem rewards', body: 'Spend credits on real gift cards from brands you love. Top up the difference if you’re a little short.' },
+    { icon: 'gift',     title: 'Redeem rewards', body: "Spend credits on gym memberships, supplements, and gear from our partner gyms. Top up the difference if you're a little short." },
   ];
   const s = slides[i];
   const last = i === slides.length - 1;
@@ -217,7 +217,7 @@ function Login({ go, actions }) {
         <div style={{ background: 'var(--lime-soft)', borderRadius: 14, padding: '12px 14px', marginTop: 18, display: 'flex', gap: 10, alignItems: 'flex-start', boxShadow: 'inset 0 0 0 1px rgba(200,255,89,.14)' }}>
           <OBIcon name="info" size={18} color="var(--lime)" style={{ marginTop: 1, flexShrink: 0 }} />
           <div style={{ fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 1.5 }}>
-            Demo — credentials are pre-filled. Any password works. Switch to <b>Partner</b> to see the brand dashboard.
+            Demo — credentials are pre-filled. Any password works. Switch to <b>Partner</b> to see the gym partner dashboard.
           </div>
         </div>
         {mode === 'user' && (

@@ -2,13 +2,13 @@
 (function () {
   // 100 credits = $1.00
   const CREDITS_PER_DOLLAR = 100;
-  const STORE_KEY = 'm2e_state_v1';
+  const STORE_KEY = 'm2e_state_v2';
   const DEFAULT_DEMOGRAPHICS = {
     ageRange: '25-34',
     gender: 'Prefer not to say',
     region: 'Urban',
     fitnessLevel: 'Active',
-    goalStyle: 'Gift cards',
+    goalStyle: 'Gym memberships',
     interests: ['Running', 'Wellness', 'Coffee'],
   };
   const DEMOGRAPHIC_OPTIONS = {
@@ -16,7 +16,7 @@
     gender: ['Woman', 'Man', 'Non-binary', 'Prefer not to say'],
     region: ['Urban', 'Suburban', 'Rural', 'Campus'],
     fitnessLevel: ['Getting started', 'Active', 'Performance', 'Recovery focused'],
-    goalStyle: ['Gift cards', 'Travel perks', 'Sport gear', 'Food rewards'],
+    goalStyle: ['Gym memberships', 'Supplements', 'Training gear', 'Recovery'],
     interests: ['Running', 'Cycling', 'Gym', 'Yoga', 'Walking', 'Wellness', 'Coffee', 'Tech'],
   };
   const DEFAULT_AUDIENCE = {
@@ -127,31 +127,46 @@
     return makeActivity({ type, day: 0, h: new Date().getHours(), m: new Date().getMinutes(), durationMin: dur, distanceKm: dist, source: src });
   }
 
-  // ---------- gift card brands ----------
-  const BRANDS = [
-    { id: 'amazon',    name: 'Amazon',        cat: 'Shopping',     bg: '#131921', fg: '#ff9900', tiles: [10, 25, 50, 100] },
-    { id: 'starbucks', name: 'Starbucks',     cat: 'Food & Drink', bg: '#00684a', fg: '#ffffff', tiles: [5, 10, 25] },
-    { id: 'nike',      name: 'Nike',          cat: 'Sport',        bg: '#111111', fg: '#ffffff', tiles: [25, 50, 100] },
-    { id: 'target',    name: 'Target',        cat: 'Shopping',     bg: '#cc0000', fg: '#ffffff', tiles: [10, 25, 50] },
-    { id: 'uber',      name: 'Uber',          cat: 'Travel',       bg: '#000000', fg: '#ffffff', tiles: [15, 25, 50] },
-    { id: 'spotify',   name: 'Spotify',       cat: 'Entertain',    bg: '#1db954', fg: '#0c1424', tiles: [10, 30, 60] },
-    { id: 'lululemon', name: 'lululemon',     cat: 'Sport',        bg: '#d31334', fg: '#ffffff', tiles: [25, 50, 100] },
-    { id: 'sephora',   name: 'Sephora',       cat: 'Beauty',       bg: '#000000', fg: '#ff3a5e', tiles: [25, 50] },
-    { id: 'doordash',  name: 'DoorDash',      cat: 'Food & Drink', bg: '#eb1700', fg: '#ffffff', tiles: [15, 25, 50] },
-    { id: 'apple',     name: 'Apple',         cat: 'Tech',         bg: '#1d1d1f', fg: '#ffffff', tiles: [25, 50, 100] },
-    { id: 'airbnb',    name: 'Airbnb',        cat: 'Travel',       bg: '#ff5a5f', fg: '#ffffff', tiles: [50, 100] },
-    { id: 'rei',       name: 'REI Co-op',     cat: 'Sport',        bg: '#005343', fg: '#ffffff', tiles: [25, 50] },
-    { id: 'adidas',    name: 'Adidas',        cat: 'Sport',        bg: '#111111', fg: '#ffffff', tiles: [25, 50, 100] },
-    { id: 'netflix',   name: 'Netflix',       cat: 'Entertain',    bg: '#e50914', fg: '#ffffff', tiles: [15, 25, 50] },
-    { id: 'chipotle',  name: 'Chipotle',      cat: 'Food & Drink', bg: '#451400', fg: '#f7d8ad', tiles: [10, 25, 50] },
-    { id: 'wholefoods',name: 'Whole Foods',   cat: 'Food & Drink', bg: '#00674b', fg: '#ffffff', tiles: [25, 50, 100] },
+  // ---------- gym cards ----------
+  const GYMS = [
+    { id: 'equinox',      name: 'Equinox',          cat: 'Fitness',   bg: '#111111', fg: '#c8a96a', tiles: [40, 80, 150] },
+    { id: 'puregym',      name: 'PureGym',           cat: 'Fitness',   bg: '#c8002a', fg: '#ffffff', tiles: [25, 45, 90]  },
+    { id: 'goldsgym',     name: "Gold's Gym",         cat: 'Fitness',   bg: '#1a1a1a', fg: '#f5c518', tiles: [30, 60, 120] },
+    { id: 'anytime',      name: 'Anytime Fitness',   cat: 'Fitness',   bg: '#7a2283', fg: '#ffffff', tiles: [30, 55, 100] },
+    { id: 'crunch',       name: 'Crunch Fitness',    cat: 'Fitness',   bg: '#1a1a1a', fg: '#ffd800', tiles: [20, 40, 80]  },
+    { id: 'orangetheory', name: 'Orangetheory',      cat: 'Fitness',   bg: '#f15a24', fg: '#ffffff', tiles: [50, 100, 150]},
+    { id: 'f45',          name: 'F45 Training',      cat: 'Fitness',   bg: '#1a1a1a', fg: '#ff4500', tiles: [45, 90, 135] },
+    { id: 'ymca',         name: 'YMCA',              cat: 'Wellness',  bg: '#1c3476', fg: '#f7c921', tiles: [25, 50, 100] },
+    { id: 'lifetime',     name: 'Life Time',         cat: 'Wellness',  bg: '#0057b8', fg: '#ffffff', tiles: [60, 120, 200]},
+    { id: 'therabody',    name: 'Therabody',         cat: 'Recovery',  bg: '#1a1a1a', fg: '#00d4aa', tiles: [50, 100, 150]},
+    { id: 'myprotein',    name: 'Myprotein',         cat: 'Nutrition', bg: '#1a1a2e', fg: '#e94560', tiles: [25, 50, 100] },
+    { id: 'gnc',          name: 'GNC',               cat: 'Nutrition', bg: '#c8151c', fg: '#ffffff', tiles: [20, 40, 75]  },
+    { id: 'rogue',        name: 'Rogue Fitness',     cat: 'Equipment', bg: '#1a1a1a', fg: '#e8432d', tiles: [50, 100, 200]},
+    { id: 'decathlon',    name: 'Decathlon',         cat: 'Equipment', bg: '#0077c3', fg: '#ffffff', tiles: [25, 50, 100] },
+    { id: 'barrys',       name: "Barry's",           cat: 'Fitness',   bg: '#d0002b', fg: '#ffffff', tiles: [40, 80, 120] },
+    { id: 'cryozone',     name: 'CryoZone',          cat: 'Recovery',  bg: '#0b2d5e', fg: '#54d9ff', tiles: [30, 60, 90]  },
   ];
-  const CATS = ['All', 'Sport', 'Shopping', 'Food & Drink', 'Travel', 'Entertain', 'Beauty', 'Tech'];
+  const GYM_CATS = ['All', 'Fitness', 'Wellness', 'Nutrition', 'Equipment', 'Recovery'];
+
+  // ---------- gym locations (for map) ----------
+  // x/y are 0–100 percentages of a 300×220 SVG viewBox; center (150,110) = user location
+  // x/y are 0-100% of the SVG viewBox (360 x 420). User is at (50%, 50%) = SVG (180,210).
+  // Safe visible range in collapsed map: x 6-94, y 19-81.
+  const GYM_LOCATIONS = [
+    { id: 'gloc1', name: 'Equinox Downtown',     gymId: 'equinox',  address: '125 Main St',     distanceKm: 0.4, isPartner: true,  x: 52, y: 35 },
+    { id: 'gloc2', name: 'PureGym Central',      gymId: 'puregym',  address: '88 Market Ave',   distanceKm: 0.7, isPartner: true,  x: 32, y: 55 },
+    { id: 'gloc3', name: "Gold's Gym North",      gymId: 'goldsgym', address: '210 Oak Road',    distanceKm: 1.1, isPartner: false, x: 66, y: 23 },
+    { id: 'gloc4', name: 'Crunch Fitness East',  gymId: 'crunch',   address: '45 Park Blvd',    distanceKm: 1.4, isPartner: true,  x: 78, y: 60 },
+    { id: 'gloc5', name: 'YMCA Westside',        gymId: 'ymca',     address: '320 West St',     distanceKm: 1.8, isPartner: false, x: 21, y: 68 },
+    { id: 'gloc6', name: 'F45 Training Hub',     gymId: 'f45',      address: '67 Fitness Lane', distanceKm: 2.1, isPartner: true,  x: 60, y: 73 },
+    { id: 'gloc7', name: 'Anytime Fitness Plus', gymId: 'anytime',  address: '190 North Ave',   distanceKm: 2.5, isPartner: false, x: 40, y: 20 },
+    { id: 'gloc8', name: "Barry's Bootcamp",      gymId: 'barrys',   address: '31 Energy Blvd',  distanceKm: 3.0, isPartner: false, x: 82, y: 42 },
+  ];
 
   function seedRedemptions() {
     return [
-      { id: uid(), brandId: 'starbucks', brandName: 'Starbucks', value: 10, code: genCode('Starbucks'), creditsUsed: 1000, topUp: 0, date: daysAgo(8, 16, 20) },
-      { id: uid(), brandId: 'amazon', brandName: 'Amazon', value: 25, code: genCode('Amazon'), creditsUsed: 2500, topUp: 0, date: daysAgo(21, 11, 5) },
+      { id: uid(), gymId: 'puregym',  gymName: 'PureGym',  value: 25,  code: genCode('PureGym'),  creditsUsed: 2500, topUp: 0, date: daysAgo(8, 16, 20) },
+      { id: uid(), gymId: 'equinox',  gymName: 'Equinox',  value: 40,  code: genCode('Equinox'),  creditsUsed: 4000, topUp: 0, date: daysAgo(21, 11, 5) },
     ];
   }
 
@@ -172,7 +187,7 @@
       // partner
       partner: {
         company: 'NovaFit Rewards', plan: 'Growth', email: 'partners@novafit.io',
-        seatsBrand: 'Nike', // brand they issue
+        seatsGym: 'Equinox', // gym they issue cards for
         inventory: 18,      // unused codes on hand
         issued: 1284, redeemed: 947,
         budgetMonthly: 5000, budgetUsed: 3120,
@@ -216,7 +231,7 @@
   function reset() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
 
   window.M2E = {
-    CREDITS_PER_DOLLAR, ACT, SOURCES, BRANDS, CATS, DEFAULT_DEMOGRAPHICS, DEMOGRAPHIC_OPTIONS,
+    CREDITS_PER_DOLLAR, ACT, SOURCES, GYMS, GYM_CATS, GYM_LOCATIONS, DEFAULT_DEMOGRAPHICS, DEMOGRAPHIC_OPTIONS,
     genCode, uid, fmtDate, dollars, fmt$, daysAgo,
     makeActivity, randomWorkout, freshState, load, save, reset,
   };

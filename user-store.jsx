@@ -1,5 +1,5 @@
-/* user-store.jsx — Rewards store, redeem flow, redeemed codes → window */
-const { Icon: ST_Icon, Credit: ST_Credit, BrandTile, SectionHead } = window;
+﻿/* user-store.jsx �" Rewards store, redeem flow, redeemed codes �' window */
+const { Icon: ST_Icon, Credit: ST_Credit, GymTile, SectionHead } = window;
 
 function Store({ store, actions, toast }) {
   const M = window.M2E;
@@ -7,19 +7,19 @@ function Store({ store, actions, toast }) {
   const [q, setQ] = React.useState('');
   const [availability, setAvailability] = React.useState('all');
   const [sort, setSort] = React.useState('featured');
-  const [active, setActive] = React.useState(null);     // brand being viewed
+  const [active, setActive] = React.useState(null);     // gym being viewed
   const [view, setView] = React.useState('shop');        // 'shop' | 'mine'
 
-  let brands = M.BRANDS;
-  if (cat !== 'All') brands = brands.filter(b => b.cat === cat);
-  if (q.trim()) brands = brands.filter(b => b.name.toLowerCase().includes(q.toLowerCase()));
+  let gyms = M.GYMS;
+  if (cat !== 'All') gyms = gyms.filter(g => g.cat === cat);
+  if (q.trim()) gyms = gyms.filter(g => g.name.toLowerCase().includes(q.toLowerCase()));
   if (availability !== 'all') {
-    brands = brands.filter(b => {
-      const min = Math.min(...b.tiles) * M.CREDITS_PER_DOLLAR;
+    gyms = gyms.filter(g => {
+      const min = Math.min(...g.tiles) * M.CREDITS_PER_DOLLAR;
       return availability === 'ready' ? store.credits >= min : store.credits < min;
     });
   }
-  brands = [...brands].sort((a, b) => {
+  gyms = [...gyms].sort((a, b) => {
     if (sort === 'low') return Math.min(...a.tiles) - Math.min(...b.tiles);
     if (sort === 'high') return Math.max(...b.tiles) - Math.max(...a.tiles);
     return 0;
@@ -28,7 +28,7 @@ function Store({ store, actions, toast }) {
   return (
     <div className="screen scroll-pad fade-in" style={{ background: 'var(--bg)' }}>
       <div className="appbar">
-        <div><h1>Rewards</h1><div className="sub">Spend credits on real gift cards</div></div>
+        <div><h1>Rewards</h1><div className="sub">Spend credits on gym memberships & gear</div></div>
       </div>
 
       {/* balance strip */}
@@ -56,13 +56,13 @@ function Store({ store, actions, toast }) {
           <div className="pad" style={{ marginTop: 14 }}>
             <div className="input-wrap">
               <span style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-3)' }}><ST_Icon name="search" size={19} /></span>
-              <input className="input" value={q} onChange={e => setQ(e.target.value)} placeholder="Search brands" style={{ paddingLeft: 44, height: 48 }} />
+              <input className="input" value={q} onChange={e => setQ(e.target.value)} placeholder="Search gyms" style={{ paddingLeft: 44, height: 48 }} />
             </div>
           </div>
 
           {/* categories */}
           <div className="chip-scroll" style={{ paddingTop: 14 }}>
-            {M.CATS.map(c => (
+            {M.GYM_CATS.map(c => (
               <button key={c} className={'chip' + (cat === c ? ' active' : '')} onClick={() => setCat(c)}>{c}</button>
             ))}
           </div>
@@ -94,14 +94,14 @@ function Store({ store, actions, toast }) {
           {/* grid */}
           <div className="pad" style={{ marginTop: 10 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              {brands.map(b => {
-                const min = Math.min(...b.tiles);
+              {gyms.map(g => {
+                const min = Math.min(...g.tiles);
                 const afford = store.credits >= min * M.CREDITS_PER_DOLLAR;
                 return (
-                  <button key={b.id} onClick={() => setActive(b)} style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}>
-                    <BrandTile brand={b} h={96} sub={`from $${min}`} />
+                  <button key={g.id} onClick={() => setActive(g)} style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}>
+                    <GymTile gym={g} h={96} sub={`from $${min}`} />
                     <div style={{ padding: '8px 4px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span style={{ fontSize: 12.5, color: 'var(--ink-3)', fontWeight: 600 }}>{b.cat}</span>
+                      <span style={{ fontSize: 12.5, color: 'var(--ink-3)', fontWeight: 600 }}>{g.cat}</span>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 12, fontWeight: 700, color: afford ? 'var(--green)' : 'var(--ink-4)' }}>
                         {afford ? <><ST_Icon name="check" size={13} color="var(--green)" sw={3} /> Affordable</> : 'Keep moving'}
                       </span>
@@ -110,20 +110,20 @@ function Store({ store, actions, toast }) {
                 );
               })}
             </div>
-            {brands.length === 0 && <div className="center muted" style={{ padding: 40, fontSize: 14 }}>No brands match.</div>}
+            {gyms.length === 0 && <div className="center muted" style={{ padding: 40, fontSize: 14 }}>No gyms match.</div>}
           </div>
         </>
       )}
 
-      {active && <RedeemSheet brand={active} store={store} actions={actions} toast={toast} onClose={() => setActive(null)} onDone={() => { setActive(null); setView('mine'); }} />}
+      {active && <RedeemSheet gym={active} store={store} actions={actions} toast={toast} onClose={() => setActive(null)} onDone={() => { setActive(null); setView('mine'); }} />}
     </div>
   );
 }
 
 /* ---------- Redeem bottom sheet ---------- */
-function RedeemSheet({ brand, store, actions, toast, onClose, onDone }) {
+function RedeemSheet({ gym, store, actions, toast, onClose, onDone }) {
   const M = window.M2E;
-  const [value, setValue] = React.useState(brand.tiles[0]);
+  const [value, setValue] = React.useState(gym.tiles[0]);
   const [step, setStep] = React.useState('choose');   // choose | success
   const [result, setResult] = React.useState(null);
   const [copied, setCopied] = React.useState(false);
@@ -134,8 +134,8 @@ function RedeemSheet({ brand, store, actions, toast, onClose, onDone }) {
   const topUp = Math.max(value - coverDollars, 0);
 
   const confirm = () => {
-    const code = M.genCode(brand.name);
-    const red = { id: M.uid(), brandId: brand.id, brandName: brand.name, value, code, creditsUsed: creditsApplied, topUp, date: new Date().toISOString() };
+    const code = M.genCode(gym.name);
+    const red = { id: M.uid(), gymId: gym.id, gymName: gym.name, value, code, creditsUsed: creditsApplied, topUp, date: new Date().toISOString() };
     actions.redeem(red);
     setResult(red);
     setStep('success');
@@ -153,16 +153,16 @@ function RedeemSheet({ brand, store, actions, toast, onClose, onDone }) {
 
         {step === 'choose' && (
           <>
-            <BrandTile brand={brand} h={120} r={22} fontSize={26} />
+            <GymTile gym={gym} h={120} r={22} fontSize={26} />
             <div style={{ marginTop: 16 }}>
-              <div style={{ fontWeight: 700, fontSize: 19 }}>{brand.name} Gift Card</div>
-              <div style={{ fontSize: 13.5, color: 'var(--ink-3)', fontWeight: 500, marginTop: 2 }}>Digital code · delivered instantly · {brand.cat}</div>
+              <div style={{ fontWeight: 700, fontSize: 19 }}>{gym.name} Gym Card</div>
+              <div style={{ fontSize: 13.5, color: 'var(--ink-3)', fontWeight: 500, marginTop: 2 }}>Digital code · redeemable at any location · {gym.cat}</div>
             </div>
 
             {/* value tiles */}
             <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-2)', margin: '20px 0 10px' }}>Choose an amount</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
-              {brand.tiles.map(v => {
+              {gym.tiles.map(v => {
                 const on = v === value;
                 return (
                   <button key={v} onClick={() => setValue(v)} style={{ border: 'none', cursor: 'pointer', borderRadius: 16, padding: '14px 6px', fontFamily: 'var(--font)',
@@ -178,7 +178,7 @@ function RedeemSheet({ brand, store, actions, toast, onClose, onDone }) {
             {/* breakdown */}
             <div style={{ background: 'var(--bg)', borderRadius: 18, padding: 16, marginTop: 20 }}>
               <BreakRow label="Card value" value={M.fmt$(value)} />
-              <BreakRow label={<>Credits applied <span style={{ color: 'var(--ink-4)', fontWeight: 500 }}>({creditsApplied.toLocaleString()} cr)</span></>} value={`– ${M.fmt$(coverDollars)}`} green />
+              <BreakRow label={<>Credits applied <span style={{ color: 'var(--ink-4)', fontWeight: 500 }}>({creditsApplied.toLocaleString()} cr)</span></>} value={`- ${M.fmt$(coverDollars)}`} green />
               <div style={{ height: 1, background: 'var(--line)', margin: '10px 0' }} />
               <div className="between">
                 <span style={{ fontWeight: 700, fontSize: 15 }}>{topUp > 0 ? 'You top up' : 'You pay'}</span>
@@ -207,13 +207,13 @@ function RedeemSheet({ brand, store, actions, toast, onClose, onDone }) {
             <div style={{ width: 76, height: 76, borderRadius: '50%', background: 'var(--green-bg)', margin: '6px auto 0', display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'pop .5s cubic-bezier(.2,.9,.3,1)' }}>
               <ST_Icon name="check" size={40} color="var(--green)" sw={3} />
             </div>
-            <div style={{ fontWeight: 700, fontSize: 22, marginTop: 16 }}>You’re all set!</div>
+            <div style={{ fontWeight: 700, fontSize: 22, marginTop: 16 }}>You're all set!</div>
             <div style={{ fontSize: 14, color: 'var(--ink-3)', fontWeight: 500, marginTop: 4 }}>
-              Your ${result.value} {result.brandName} card is ready.
+              Your ${result.value} {result.gymName} gym card is ready.
             </div>
 
             <div style={{ marginTop: 20, textAlign: 'left' }}>
-              <BrandTile brand={brand} h={108} r={20} fontSize={22} sub={`$${result.value} Gift Card`} />
+              <GymTile gym={gym} h={108} r={20} fontSize={22} sub={`$${result.value} Gym Card`} />
               <div style={{ background: 'var(--bg)', borderRadius: 16, padding: '14px 16px', marginTop: 12 }}>
                 <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink-3)', letterSpacing: '.06em', textTransform: 'uppercase' }}>Redemption code</div>
                 <div className="between" style={{ marginTop: 8 }}>
@@ -263,7 +263,7 @@ function MyRewards({ store }) {
           <ST_Icon name="gift" size={32} color="var(--blue-400)" />
         </div>
         <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--ink)' }}>No rewards yet</div>
-        <div style={{ fontSize: 14, marginTop: 6, fontWeight: 500 }}>Redeem your first gift card from the Shop tab.</div>
+        <div style={{ fontSize: 14, marginTop: 6, fontWeight: 500 }}>Redeem your first gym card from the Shop tab.</div>
       </div>
     );
   }
@@ -272,14 +272,14 @@ function MyRewards({ store }) {
     <div className="pad" style={{ marginTop: 8 }}>
       <div className="stack" style={{ gap: 12 }}>
         {sorted.map(r => {
-          const brand = M.BRANDS.find(b => b.id === r.brandId) || { name: r.brandName, bg: '#1d56e8', fg: '#fff', cat: '' };
+          const gym = M.GYMS.find(g => g.id === r.gymId) || { name: r.gymName, bg: '#1d56e8', fg: '#fff', cat: '' };
           const isOpen = open === r.id;
           return (
             <div key={r.id} className="card" style={{ overflow: 'hidden' }}>
               <button onClick={() => setOpen(isOpen ? null : r.id)} style={{ width: '100%', border: 'none', background: 'none', cursor: 'pointer', padding: 14, display: 'flex', alignItems: 'center', gap: 14, textAlign: 'left', fontFamily: 'var(--font)' }}>
-                <div style={{ width: 58, height: 40, borderRadius: 10, background: brand.bg, color: brand.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, flexShrink: 0, overflow: 'hidden', padding: '0 4px', textAlign: 'center', lineHeight: 1.1 }}>{brand.name}</div>
+                <div style={{ width: 58, height: 40, borderRadius: 10, background: gym.bg, color: gym.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, flexShrink: 0, overflow: 'hidden', padding: '0 4px', textAlign: 'center', lineHeight: 1.1 }}>{gym.name}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 700, fontSize: 15 }}>${r.value} {brand.name} Card</div>
+                  <div style={{ fontWeight: 700, fontSize: 15 }}>${r.value} {gym.name} Card</div>
                   <div style={{ fontSize: 12.5, color: 'var(--ink-3)', fontWeight: 500, marginTop: 2 }}>{M.fmtDate(r.date)}</div>
                 </div>
                 <ST_Icon name={isOpen ? 'chevD' : 'chevR'} size={18} color="var(--ink-4)" />

@@ -50,13 +50,13 @@ function PartnerDash({ p, setTab }) {
           <div className="sub">{p.company}</div>
           <h1>Dashboard</h1>
         </div>
-        <div style={{ width: 44, height: 44, borderRadius: 13, background: '#111', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13 }}>{p.seatsBrand}</div>
+        <div style={{ width: 44, height: 44, borderRadius: 13, background: '#111', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13 }}>{p.seatsGym}</div>
       </div>
 
       <div className="pad">
         <div className="card partner-hero">
           <div className="partner-hero-main">
-            <div className="partner-brand-badge">{p.seatsBrand}</div>
+            <div className="partner-brand-badge">{p.seatsGym}</div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 13, opacity: .78, fontWeight: 600 }}>Active reward program</div>
               <div style={{ fontWeight: 700, fontSize: 21, marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.company}</div>
@@ -73,7 +73,7 @@ function PartnerDash({ p, setTab }) {
             </div>
           </div>
           <button className="partner-hero-action" onClick={() => setTab('upload')}>
-            <P_Icon name="upload" size={18} color="var(--blue-600)" /> Upload gift card codes
+            <P_Icon name="upload" size={18} color="var(--blue-600)" /> Upload gym card codes
           </button>
         </div>
       </div>
@@ -81,7 +81,7 @@ function PartnerDash({ p, setTab }) {
       {/* KPI grid */}
       <div className="pad" style={{ marginTop: 14 }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          <KPI icon="gift" value={p.issued.toLocaleString()} label="Cards issued" color="var(--lime)" trend="+12% this month" />
+          <KPI icon="gift" value={p.issued.toLocaleString()} label="Gym cards issued" color="var(--lime)" trend="+12% this month" />
           <KPI icon="checkCircle" value={p.redeemed.toLocaleString()} label="Cards redeemed" color="#15b36b" trend="+8% this month" />
           <KPI icon="target" value={rate + '%'} label="Redemption rate" color="var(--violet)" trend="Above avg" />
           <KPI icon="wallet" value={p.inventory} label="Codes in stock" color={p.inventory < 25 ? '#e8932a' : '#0ea5b7'} trend={p.inventory < 25 ? 'Low — top up' : 'Healthy'} warn={p.inventory < 25} />
@@ -203,7 +203,7 @@ function PartnerUpload({ p, actions, toast }) {
   const valid = lines.filter(l => /^[A-Za-z0-9-]{8,}$/.test(l));
 
   const genSample = () => {
-    const arr = Array.from({ length: 20 }, () => window.M2E.genCode(p.seatsBrand));
+    const arr = Array.from({ length: 20 }, () => window.M2E.genCode(p.seatsGym));
     setText(arr.join('\n'));
   };
   const upload = () => {
@@ -216,7 +216,7 @@ function PartnerUpload({ p, actions, toast }) {
 
   return (
     <div className="screen scroll-pad fade-in">
-      <div className="appbar"><div><div className="sub">{p.seatsBrand} gift cards</div><h1>Upload codes</h1></div></div>
+      <div className="appbar"><div><div className="sub">{p.seatsGym} gym cards</div><h1>Upload codes</h1></div></div>
 
       <div className="pad">
         <div className="card card-pad between" style={{ padding: '16px 18px' }}>
@@ -236,10 +236,10 @@ function PartnerUpload({ p, actions, toast }) {
       <div className="pad" style={{ marginTop: 6 }}>
         <div className="card card-pad">
           <div className="between" style={{ marginBottom: 10 }}>
-            <div style={{ fontWeight: 700, fontSize: 15 }}>Paste gift card codes</div>
+            <div style={{ fontWeight: 700, fontSize: 15 }}>Paste gym card codes</div>
             <button onClick={genSample} style={{ border: 'none', background: 'var(--blue-50)', color: 'var(--blue-600)', fontWeight: 600, fontSize: 12.5, padding: '6px 12px', borderRadius: 9, cursor: 'pointer', fontFamily: 'var(--font)' }}>Generate sample</button>
           </div>
-          <textarea value={text} onChange={e => setText(e.target.value)} placeholder={"One code per line, e.g.\nNIKE-A1B2-C3D4-E5F6\nNIKE-G7H8-J9K0-L1M2"}
+          <textarea value={text} onChange={e => setText(e.target.value)} placeholder={"One code per line, e.g.\nEQUI-A1B2-C3D4-E5F6\nEQUI-G7H8-J9K0-L1M2"}
             style={{ width: '100%', minHeight: 150, border: '1.5px solid var(--line)', borderRadius: 14, padding: 14, fontFamily: 'var(--mono)', fontSize: 13.5, color: 'var(--ink)', resize: 'vertical', outline: 'none', lineHeight: 1.7 }}
             onFocus={e => e.target.style.borderColor = 'var(--blue-500)'} onBlur={e => e.target.style.borderColor = 'var(--line)'} />
           <div className="between" style={{ marginTop: 12 }}>
@@ -264,7 +264,7 @@ function PartnerUpload({ p, actions, toast }) {
 
         <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginTop: 16, padding: '0 4px' }}>
           <P_Icon name="info" size={16} color="var(--ink-4)" style={{ marginTop: 1, flexShrink: 0 }} />
-          <div style={{ fontSize: 12, color: 'var(--ink-4)', fontWeight: 500, lineHeight: 1.55 }}>Codes are encrypted at rest and released to members automatically as they redeem. Accepted formats: CSV, TXT, or pasted text.</div>
+          <div style={{ fontSize: 12, color: 'var(--ink-4)', fontWeight: 500, lineHeight: 1.55 }}>Gym card codes are encrypted at rest and released to members automatically as they redeem. Accepted formats: CSV, TXT, or pasted text.</div>
         </div>
       </div>
     </div>
@@ -274,7 +274,7 @@ function PartnerUpload({ p, actions, toast }) {
 /* ---------- Billing / account ---------- */
 function PartnerBilling({ p, actions }) {
   const M = window.M2E;
-  const features = ['Up to 10,000 cards / month', 'Real-time redemption analytics', 'Bulk code upload & API', 'Priority partner support'];
+  const features = ['Up to 10,000 gym cards / month', 'Real-time redemption analytics', 'Bulk code upload & API', 'Priority partner support'];
   const invoices = [
     { id: 'INV-2043', date: M.daysAgo(4, 9, 0), amt: 499 },
     { id: 'INV-1987', date: M.daysAgo(34, 9, 0), amt: 499 },
@@ -286,7 +286,7 @@ function PartnerBilling({ p, actions }) {
 
       <div className="pad">
         <div className="card card-pad" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 60, height: 60, borderRadius: 16, background: '#111', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14, flexShrink: 0 }}>{p.seatsBrand}</div>
+          <div style={{ width: 60, height: 60, borderRadius: 16, background: '#111', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14, flexShrink: 0 }}>{p.seatsGym}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 700, fontSize: 18 }}>{p.company}</div>
             <div style={{ fontSize: 13, color: 'var(--ink-3)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.email}</div>

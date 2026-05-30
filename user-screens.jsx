@@ -125,7 +125,7 @@ function Home({ store, actions, setTab }) {
           {/* progress toward goal */}
           <div style={{ position: 'relative', marginTop: 22 }}>
             <div className="between" style={{ fontSize: 12.5, color: 'rgba(255,255,255,.85)', fontWeight: 600, marginBottom: 8 }}>
-              <span>Next reward goal · ${store.user.goalValue} card</span>
+              <span>Next reward goal · ${store.user.goalValue} gym card</span>
               <span className="num">{Math.round(pct * 100)}%</span>
             </div>
             <div style={{ height: 9, borderRadius: 99, background: 'rgba(255,255,255,.2)', overflow: 'hidden' }}>
@@ -134,7 +134,7 @@ function Home({ store, actions, setTab }) {
             <div style={{ marginTop: 8, fontSize: 12.5, color: 'rgba(255,255,255,.72)', fontWeight: 500 }}>
               {remaining > 0
                 ? <>{remaining.toLocaleString()} credits to go — about {Math.ceil(remaining / 250)} more workouts</>
-                : <>Goal reached! You can redeem your ${store.user.goalValue} card now.</>}
+                : <>Goal reached! You can redeem your ${store.user.goalValue} gym card now.</>}
             </div>
           </div>
         </div>
@@ -158,6 +158,9 @@ function Home({ store, actions, setTab }) {
           <Stat icon="route" value={todayKm.toFixed(1)} label="Kilometers" color="var(--cyan)" />
         </div>
       </div>
+
+      {/* weekly credits chart */}
+      <WeeklyCreditsChart store={store} />
 
       {/* recent activity */}
       <div className="pad">
@@ -297,8 +300,13 @@ function Activity({ store }) {
         </div>
       </div>
 
+      {/* training mix chart */}
+      <div className="pad" style={{ marginTop: 14 }}>
+        <TrainingMixChart activities={store.activities} />
+      </div>
+
       {/* filter chips */}
-      <div className="chip-scroll" style={{ paddingTop: 16 }}>
+      <div className="chip-scroll" style={{ paddingTop: 4 }}>
         {types.map(t => (
           <button key={t} className={'chip' + (filter === t ? ' active' : '')} onClick={() => setFilter(t)}>
             {t !== 'all' && <UI_Icon name={M.ACT[t].icon} size={15} sw={2.2} />}
@@ -398,7 +406,7 @@ function Profile({ store, actions }) {
 
   const settings = [
     { icon: 'watch', label: 'Connected device', detail: store.user.device || 'None', color: '#1d56e8', page: 'device' },
-    { icon: 'target', label: 'Reward goal', detail: `$${store.user.goalValue} card`, color: '#15b36b', page: 'goal' },
+    { icon: 'target', label: 'Reward goal', detail: `$${store.user.goalValue} gym card`, color: '#15b36b', page: 'goal' },
     { icon: 'users', label: 'Demographics', detail: `${demo.ageRange} - ${demo.fitnessLevel}`, color: '#54d9ff', page: 'demographics' },
     { icon: 'bell', label: 'Notifications', toggle: true, color: '#e8932a' },
     { icon: 'shield', label: 'Privacy & data', detail: '', color: '#7c3aed', page: 'privacy' },
@@ -521,7 +529,7 @@ function ProfileDetail({ page, store, actions, onBack }) {
             <div style={{ fontSize: 13, color: 'var(--ink-3)', fontWeight: 600 }}>Current goal</div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 6 }}>
               <span className="num" style={{ fontSize: 36, fontWeight: 700 }}>${store.user.goalValue}</span>
-              <span style={{ color: 'var(--ink-3)', fontWeight: 600 }}>gift card</span>
+              <span style={{ color: 'var(--ink-3)', fontWeight: 600 }}>gym card</span>
             </div>
             <div style={{ height: 9, borderRadius: 99, background: 'var(--bg)', overflow: 'hidden', marginTop: 14 }}>
               <div style={{ height: '100%', width: `${goalPct * 100}%`, borderRadius: 99, background: 'linear-gradient(90deg,#3b74ff,#1641c4)' }} />
@@ -534,7 +542,7 @@ function ProfileDetail({ page, store, actions, onBack }) {
                 <div style={{ width: 36, height: 36, borderRadius: 10, background: v === store.user.goalValue ? 'var(--blue-50)' : 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <UI_Icon name={v === store.user.goalValue ? 'check' : 'target'} size={18} color={v === store.user.goalValue ? 'var(--blue-600)' : 'var(--ink-3)'} />
                 </div>
-                <div style={{ flex: 1, fontWeight: 600 }}>${v} gift card</div>
+                <div style={{ flex: 1, fontWeight: 600 }}>${v} gym card</div>
                 <div style={{ fontSize: 13, color: 'var(--ink-3)', fontWeight: 600 }}>{(v * M.CREDITS_PER_DOLLAR).toLocaleString()} cr</div>
               </button>
             ))}
@@ -648,4 +656,120 @@ function DemographicSelect({ title, value, options, onPick }) {
   );
 }
 
-Object.assign(window, { Home, Activity, Profile, ActivityRow });
+/* ============ WEEKLY CREDITS CHART ============ */
+function WeeklyCreditsChart({ store }) {
+  const M = window.M2E;
+  const now = new Date();
+  const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  const bars = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(now);
+    d.setDate(now.getDate() - 6 + i);
+    const dayStr = d.toDateString();
+    const credits = store.activities
+      .filter(a => new Date(a.date).toDateString() === dayStr)
+      .reduce((s, a) => s + a.credits, 0);
+    return { label: DAY_LABELS[d.getDay()], credits, isToday: dayStr === now.toDateString() };
+  });
+  const maxCred = Math.max(...bars.map(b => b.credits), 1);
+  const weekTotal = bars.reduce((s, b) => s + b.credits, 0);
+  const MAX_H = 68;
+
+  return (
+    <div className="pad">
+      <div className="card card-pad">
+        <div className="between" style={{ marginBottom: 18 }}>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 16 }}>This week</div>
+            <div style={{ fontSize: 12.5, color: 'var(--ink-3)', fontWeight: 500, marginTop: 2 }}>Credits earned per day</div>
+          </div>
+          <div style={{ textAlign: 'right' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+              <UI_Credit size={18} />
+              <span className="num" style={{ fontSize: 22, fontWeight: 700, color: 'var(--lime)', lineHeight: 1 }}>{weekTotal.toLocaleString()}</span>
+            </div>
+            <div style={{ fontSize: 11, color: 'var(--ink-3)', fontWeight: 600, marginTop: 2 }}>this week</div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: MAX_H + 34 }}>
+          {bars.map((b, i) => {
+            const h = b.credits > 0 ? Math.max(10, (b.credits / maxCred) * MAX_H) : 5;
+            return (
+              <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0 }}>
+                {/* value label above bar */}
+                <div className="num" style={{ fontSize: 9.5, fontWeight: 700, marginBottom: 5, color: b.isToday ? 'var(--lime)' : (b.credits > 0 ? 'var(--ink-3)' : 'transparent') }}>
+                  {b.credits > 999 ? `${(b.credits / 1000).toFixed(1)}k` : (b.credits || '·')}
+                </div>
+                {/* bar */}
+                <div style={{
+                  width: '100%', height: h, borderRadius: b.isToday ? 7 : 5,
+                  background: b.isToday
+                    ? 'linear-gradient(180deg, #dfff88, #9fee38)'
+                    : b.credits > 0
+                      ? 'rgba(200,255,89,.26)'
+                      : 'rgba(255,255,255,.05)',
+                  boxShadow: b.isToday ? '0 0 14px rgba(200,255,89,.35)' : 'none',
+                  transition: 'height .7s cubic-bezier(.3,.9,.3,1)',
+                }} />
+                {/* day label */}
+                <div style={{ fontSize: 10.5, fontWeight: 700, marginTop: 7, color: b.isToday ? 'var(--lime)' : 'var(--ink-4)' }}>{b.label}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============ TRAINING MIX CHART ============ */
+function TrainingMixChart({ activities }) {
+  const M = window.M2E;
+  if (!activities.length) return null;
+
+  const byType = {};
+  activities.filter(a => a.type !== 'steps').forEach(a => {
+    byType[a.type] = (byType[a.type] || 0) + a.credits;
+  });
+  const total = Object.values(byType).reduce((s, v) => s + v, 0) || 1;
+  const sorted = Object.entries(byType).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+  return (
+    <div className="card card-pad" style={{ marginBottom: 14 }}>
+      <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 14 }}>Training mix</div>
+
+      {/* segmented bar */}
+      <div style={{ display: 'flex', height: 8, borderRadius: 99, overflow: 'hidden', gap: 2, marginBottom: 16 }}>
+        {sorted.map(([type, creds]) => (
+          <div key={type} style={{
+            flex: creds / total, borderRadius: 99,
+            background: M.ACT[type] ? M.ACT[type].color : '#888',
+            transition: 'flex .8s cubic-bezier(.3,.9,.3,1)',
+          }} />
+        ))}
+      </div>
+
+      {/* legend rows */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+        {sorted.map(([type, creds]) => {
+          const meta = M.ACT[type];
+          if (!meta) return null;
+          const pct = Math.round((creds / total) * 100);
+          const barW = Math.max(4, pct);
+          return (
+            <div key={type} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div style={{ width: 8, height: 8, borderRadius: '50%', background: meta.color, flexShrink: 0 }} />
+              <div style={{ flex: 1, fontSize: 13, fontWeight: 600, color: 'var(--ink-2)' }}>{meta.label}</div>
+              <div style={{ width: 80, height: 5, borderRadius: 99, background: 'rgba(255,255,255,.07)', overflow: 'hidden' }}>
+                <div style={{ width: `${barW}%`, height: '100%', borderRadius: 99, background: meta.color, opacity: .75 }} />
+              </div>
+              <div className="num" style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink-3)', width: 28, textAlign: 'right' }}>{pct}%</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { Home, Activity, Profile, ActivityRow, WeeklyCreditsChart, TrainingMixChart });

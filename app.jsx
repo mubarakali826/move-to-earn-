@@ -3,6 +3,7 @@ const {
   IOSDevice, Splash, Slides, SignUp, ConnectDevice, Login,
   Home, Activity, Profile, Store, TabBar, Toast,
 } = window;
+// GymMap accessed lazily inside render to avoid Babel async load-order issues
 
 function App() {
   const M = window.M2E;
@@ -50,13 +51,15 @@ function App() {
     const PartnerApp = window.PartnerApp;
     body = PartnerApp ? <PartnerApp store={state} actions={actions} toast={toastMsg} /> : <ComingSoon actions={actions} />;
   } else {
-    // user app
+    // user app — GymMap looked up at render time to avoid Babel async load-order issues
+    const GymMap = window.GymMap;
     body = (
       <div className="app-shell">
-        {tab === 'home' && <Home store={state} actions={actions} setTab={setTab} />}
+        {tab === 'home'     && <Home store={state} actions={actions} setTab={setTab} />}
         {tab === 'activity' && <Activity store={state} />}
-        {tab === 'store' && <Store store={state} actions={actions} toast={toastMsg} />}
-        {tab === 'profile' && <Profile store={state} actions={actions} />}
+        {tab === 'map'      && GymMap && <GymMap store={state} setTab={setTab} />}
+        {tab === 'store'    && <Store store={state} actions={actions} toast={toastMsg} />}
+        {tab === 'profile'  && <Profile store={state} actions={actions} />}
         <TabBar tab={tab} setTab={setTab} />
         <Toast msg={toast} />
       </div>
