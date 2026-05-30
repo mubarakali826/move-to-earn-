@@ -5,12 +5,25 @@ function Store({ store, actions, toast }) {
   const M = window.M2E;
   const [cat, setCat] = React.useState('All');
   const [q, setQ] = React.useState('');
+  const [availability, setAvailability] = React.useState('all');
+  const [sort, setSort] = React.useState('featured');
   const [active, setActive] = React.useState(null);     // brand being viewed
   const [view, setView] = React.useState('shop');        // 'shop' | 'mine'
 
   let brands = M.BRANDS;
   if (cat !== 'All') brands = brands.filter(b => b.cat === cat);
   if (q.trim()) brands = brands.filter(b => b.name.toLowerCase().includes(q.toLowerCase()));
+  if (availability !== 'all') {
+    brands = brands.filter(b => {
+      const min = Math.min(...b.tiles) * M.CREDITS_PER_DOLLAR;
+      return availability === 'ready' ? store.credits >= min : store.credits < min;
+    });
+  }
+  brands = [...brands].sort((a, b) => {
+    if (sort === 'low') return Math.min(...a.tiles) - Math.min(...b.tiles);
+    if (sort === 'high') return Math.max(...b.tiles) - Math.max(...a.tiles);
+    return 0;
+  });
 
   return (
     <div className="screen scroll-pad fade-in" style={{ background: 'var(--bg)' }}>
@@ -28,10 +41,10 @@ function Store({ store, actions, toast }) {
               <div style={{ fontSize: 12, color: 'var(--ink-3)', fontWeight: 500, marginTop: 2 }}>≈ {M.fmt$(M.dollars(store.credits))} available</div>
             </div>
           </div>
-          <div style={{ display: 'flex', background: 'var(--bg)', borderRadius: 12, padding: 3 }}>
+          <div style={{ display: 'flex', background: 'rgba(255,255,255,.055)', borderRadius: 12, padding: 3, boxShadow: 'inset 0 0 0 1px var(--line)' }}>
             {[['shop', 'Shop'], ['mine', `Mine${store.redemptions.length ? ' · ' + store.redemptions.length : ''}`]].map(([k, l]) => (
               <button key={k} onClick={() => setView(k)} style={{ border: 'none', cursor: 'pointer', fontFamily: 'var(--font)', fontWeight: 600, fontSize: 13, padding: '7px 13px', borderRadius: 9,
-                background: view === k ? '#fff' : 'transparent', color: view === k ? 'var(--ink)' : 'var(--ink-3)', boxShadow: view === k ? 'var(--shadow-sm)' : 'none' }}>{l}</button>
+                background: view === k ? 'var(--lime)' : 'transparent', color: view === k ? '#071005' : 'var(--ink-3)', boxShadow: view === k ? 'var(--shadow-blue)' : 'none' }}>{l}</button>
             ))}
           </div>
         </div>
@@ -51,6 +64,30 @@ function Store({ store, actions, toast }) {
           <div className="chip-scroll" style={{ paddingTop: 14 }}>
             {M.CATS.map(c => (
               <button key={c} className={'chip' + (cat === c ? ' active' : '')} onClick={() => setCat(c)}>{c}</button>
+            ))}
+          </div>
+
+          <div className="chip-scroll" style={{ paddingTop: 10 }}>
+            {[
+              ['all', 'All balances'],
+              ['ready', 'Ready now'],
+              ['topup', 'Top-up options'],
+            ].map(([k, label]) => (
+              <button key={k} className={'chip' + (availability === k ? ' active' : '')} onClick={() => setAvailability(k)}>
+                <ST_Icon name={k === 'ready' ? 'check' : k === 'topup' ? 'card' : 'filter'} size={14} /> {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="chip-scroll" style={{ paddingTop: 10 }}>
+            {[
+              ['featured', 'Featured'],
+              ['low', 'Lowest cost'],
+              ['high', 'Highest value'],
+            ].map(([k, label]) => (
+              <button key={k} className={'chip' + (sort === k ? ' active' : '')} onClick={() => setSort(k)}>
+                {label}
+              </button>
             ))}
           </div>
 
@@ -129,7 +166,7 @@ function RedeemSheet({ brand, store, actions, toast, onClose, onDone }) {
                 const on = v === value;
                 return (
                   <button key={v} onClick={() => setValue(v)} style={{ border: 'none', cursor: 'pointer', borderRadius: 16, padding: '14px 6px', fontFamily: 'var(--font)',
-                    background: on ? 'var(--blue-600)' : '#fff', color: on ? '#fff' : 'var(--ink)',
+                    background: on ? 'var(--lime)' : 'rgba(255,255,255,.045)', color: on ? '#071005' : 'var(--ink)',
                     boxShadow: on ? 'var(--shadow-blue)' : 'inset 0 0 0 1.5px var(--line)', transition: 'all .15s' }}>
                     <div className="num" style={{ fontSize: 22, fontWeight: 700 }}>${v}</div>
                     <div style={{ fontSize: 11, fontWeight: 600, opacity: on ? .9 : .55, marginTop: 3 }}>{(v * M.CREDITS_PER_DOLLAR).toLocaleString()} cr</div>

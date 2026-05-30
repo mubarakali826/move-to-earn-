@@ -49,6 +49,13 @@ function Icon({ name, size = 22, color = 'currentColor', sw = 2, fill = 'none', 
     building: <><rect x="5" y="3" width="14" height="18" rx="1.6" {...p}/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10 21v-3h4v3" {...p}/></>,
     users: <><circle cx="9" cy="8" r="3" {...p}/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5" {...p}/><path d="M16 5.5a3 3 0 0 1 0 5.5M21 19c0-2.4-1.4-3.8-3.5-4.5" {...p}/></>,
     wallet: <><rect x="3" y="6" width="18" height="13" rx="2.6" {...p}/><path d="M3 10h18M16 14h2" {...p}/></>,
+    heart: <path d="M12 20s-7.5-4.6-8.8-9.2C2.3 7.6 4.3 5 7.1 5c1.7 0 3.1.9 4 2.2C12 5.9 13.4 5 15.1 5c2.8 0 4.8 2.6 3.9 5.8C19.5 15.4 12 20 12 20Z" {...p} fill={fill}/>,
+    mapPin: <><path d="M19 10c0 5.4-7 11-7 11S5 15.4 5 10a7 7 0 1 1 14 0Z" {...p}/><circle cx="12" cy="10" r="2.3" {...p}/></>,
+    play: <path d="M8 5.5v13l11-6.5Z" fill={color} stroke="none"/>,
+    filter: <><path d="M4 6h16M7 12h10M10 18h4" {...p}/></>,
+    calendar: <><rect x="4" y="5" width="16" height="15" rx="2.4" {...p}/><path d="M8 3v4M16 3v4M4 10h16" {...p}/></>,
+    award: <><circle cx="12" cy="8" r="5" {...p}/><path d="m9 12-1.3 8L12 17l4.3 3-1.3-8" {...p}/></>,
+    route: <><circle cx="5" cy="6" r="2" {...p}/><circle cx="19" cy="18" r="2" {...p}/><path d="M7 6h3a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8" {...p}/></>,
   };
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" style={{ display: 'block', flexShrink: 0, ...style }}>
@@ -66,13 +73,13 @@ function Credit({ size = 18, tone = 'blue' }) {
       <svg width={size} height={size} viewBox="0 0 24 24">
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor={grad ? '#ffffff' : '#3b74ff'}/>
-            <stop offset="1" stopColor={grad ? '#dde8ff' : '#1641c4'}/>
+            <stop offset="0" stopColor={grad ? '#ffffff' : '#dfff88'}/>
+            <stop offset="1" stopColor={grad ? '#f1ffd0' : '#7dbd23'}/>
           </linearGradient>
         </defs>
         <circle cx="12" cy="12" r="11" fill={`url(#${id})`}/>
         <circle cx="12" cy="12" r="11" fill="none" stroke={grad ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.35)'} strokeWidth="1"/>
-        <path d="M13 5 7.5 13H11l-.8 6 5.8-8.2H12.3z" fill={grad ? '#1d56e8' : '#ffffff'}/>
+        <path d="M13 5 7.5 13H11l-.8 6 5.8-8.2H12.3z" fill={grad ? '#071005' : '#071005'}/>
       </svg>
     </span>
   );

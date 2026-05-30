@@ -9,10 +9,14 @@ function Home({ store, actions, setTab }) {
   const remaining = Math.max(goalCredits - store.credits, 0);
   const [syncing, setSyncing] = React.useState(false);
   const [justEarned, setJustEarned] = React.useState(null);
+  const [intent, setIntent] = React.useState('Energize');
 
   const today = store.activities.filter(a => M.fmtDate(a.date).startsWith('Today'));
   const todayCredits = today.reduce((s, a) => s + a.credits, 0);
   const todayCals = today.reduce((s, a) => s + a.calories, 0);
+  const todayMin = today.reduce((s, a) => s + a.durationMin, 0);
+  const todayKm = today.reduce((s, a) => s + (a.distanceKm || 0), 0);
+  const activityScore = Math.min(99, Math.round(58 + Math.min(todayCredits / 18, 24) + Math.min(todayMin / 3, 17)));
 
   const sync = () => {
     if (syncing) return;
@@ -28,22 +32,80 @@ function Home({ store, actions, setTab }) {
 
   return (
     <div className="screen scroll-pad fade-in" style={{ background: 'var(--bg)' }}>
-      {/* header */}
-      <div className="appbar">
-        <div>
-          <div className="sub">Good morning</div>
-          <h1>{store.user.name.split(' ')[0]}</h1>
+      <div style={{ padding: 'calc(var(--safe-top) + 6px) 14px 0' }}>
+        <div className="hero-runner-card">
+          <div className="hero-toolbar">
+            <button className="icon-glass" onClick={() => setTab('activity')}><UI_Icon name="chevL" size={19} color="#fff" /></button>
+            <span className="glass-pill">{store.user.device || 'No device'} <UI_Icon name="chevD" size={13} color="#fff" /></span>
+            <button className="icon-glass" onClick={() => setTab('profile')}><UI_Icon name="user" size={18} color="#fff" /></button>
+          </div>
+
+          <div style={{ marginBottom: 68 }}>
+            <div className="glass-pill" style={{ marginBottom: 10, color: 'rgba(255,255,255,.82)' }}>
+              <UI_Icon name="mapPin" size={13} color="var(--lime)" /> Partly cloudy - 20C
+            </div>
+            <div className="display-title" style={{ fontSize: 48, maxWidth: 250 }}>
+              Morning,<br />{store.user.name.split(' ')[0]}
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, paddingTop: 18, paddingBottom: 3 }}>
+              {[
+                ['Energize', 'bolt'],
+                ['Recover', 'plus'],
+                ['Focus', 'activity'],
+                ['Calm', 'heart'],
+              ].map(([label, icon]) => (
+                <button key={label} className="glass-pill" onClick={() => setIntent(label)} style={{ width: '100%', borderColor: intent === label ? 'rgba(200,255,89,.8)' : undefined, color: intent === label ? 'var(--lime)' : '#fff', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                  <UI_Icon name={icon} size={13} color={intent === label ? 'var(--lime)' : '#fff'} /> {label}
+                </button>
+              ))}
+            </div>
+            <div className="frost-panel" style={{ marginTop: 10 }}>
+              <div style={{ fontSize: 12.5, color: 'rgba(255,255,255,.68)', lineHeight: 1.45 }}>
+                How are you feeling, and how do you want to move today?
+              </div>
+            </div>
+          </div>
+
+          <div className="action-dock">
+            <button className="icon-glass"><UI_Icon name="plus" size={19} color="var(--lime)" /></button>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button className="neon-action" onClick={sync} disabled={syncing}>
+                <UI_Icon name={syncing ? 'sync' : 'play'} size={18} color="#071005" style={syncing ? { animation: 'spin 1s linear infinite' } : undefined} />
+              </button>
+              <button className="neon-action" onClick={() => setTab('store')}><UI_Icon name="arrowR" size={18} color="#071005" /></button>
+            </div>
+          </div>
         </div>
-        <button onClick={() => setTab('profile')} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0 }}>
-          <Avatar name={store.user.name} size={44} />
-        </button>
+      </div>
+
+      <div className="pad" style={{ marginTop: 16 }}>
+        <div className="card card-pad">
+          <div className="between">
+            <div>
+              <h2 className="display-title" style={{ fontSize: 28 }}>Current State</h2>
+              <div style={{ color: 'var(--ink-3)', fontSize: 12.5, marginTop: 2 }}>Today - activity score</div>
+            </div>
+            <Avatar name={store.user.name} size={42} />
+          </div>
+          <div className="center" style={{ marginTop: 16 }}>
+            <Ring size={192} stroke={14} pct={activityScore / 100} track="rgba(255,255,255,.08)">
+              <div className="num" style={{ fontSize: 48, fontWeight: 500, color: '#fff', lineHeight: 1 }}>{activityScore}</div>
+              <div style={{ fontSize: 12.5, color: 'var(--ink-3)', marginTop: 4 }}>Activity score</div>
+              <div style={{ color: 'var(--amber)', fontSize: 13, marginTop: 5 }}>* * -</div>
+            </Ring>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 14 }}>
+            <HomeMetric icon="bolt" label="Move" value={todayCredits.toLocaleString()} unit="/ 750 Kcal" fill={7} />
+            <HomeMetric icon="run" label="Exercise" value={todayMin || 40} unit="/ 60 Min" fill={6} hot />
+          </div>
+        </div>
       </div>
 
       {/* balance card */}
       <div className="pad">
-        <div style={{ borderRadius: 'var(--r-xl)', padding: '24px 22px 22px', position: 'relative', overflow: 'hidden',
-          background: 'linear-gradient(155deg,#1d56e8,#1641c4 70%,#102a8f)', boxShadow: 'var(--shadow-lg)' }}>
-          <div style={{ position: 'absolute', top: -60, right: -40, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle,rgba(255,255,255,.16),transparent 65%)' }} />
+        <div className="card" style={{ borderRadius: 'var(--r-xl)', padding: '24px 22px 22px', position: 'relative', overflow: 'hidden',
+          background: 'linear-gradient(155deg,#12160f,#252d1c 70%,#080a07)', boxShadow: 'var(--shadow-lg)' }}>
+          <div style={{ position: 'absolute', left: 20, right: 20, bottom: 12, height: 1, background: 'linear-gradient(90deg,transparent,rgba(200,255,89,.7),transparent)' }} />
           <div className="between" style={{ position: 'relative' }}>
             <div>
               <div style={{ color: 'rgba(255,255,255,.78)', fontSize: 13.5, fontWeight: 600 }}>Credit balance</div>
@@ -55,8 +117,8 @@ function Home({ store, actions, setTab }) {
                 ≈ {M.fmt$(M.dollars(store.credits))} in rewards
               </div>
             </div>
-            <button onClick={() => setTab('store')} style={{ border: 'none', cursor: 'pointer', background: 'rgba(255,255,255,.16)', color: '#fff', fontWeight: 600, fontSize: 13.5, padding: '10px 16px', borderRadius: 999, fontFamily: 'var(--font)', display: 'flex', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
-              Redeem <UI_Icon name="arrowR" size={15} color="#fff" />
+            <button onClick={() => setTab('store')} style={{ border: 'none', cursor: 'pointer', background: 'var(--lime)', color: '#071005', fontWeight: 700, fontSize: 13.5, padding: '10px 16px', borderRadius: 999, fontFamily: 'var(--font)', display: 'flex', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
+              Redeem <UI_Icon name="arrowR" size={15} color="#071005" />
             </button>
           </div>
 
@@ -67,7 +129,7 @@ function Home({ store, actions, setTab }) {
               <span className="num">{Math.round(pct * 100)}%</span>
             </div>
             <div style={{ height: 9, borderRadius: 99, background: 'rgba(255,255,255,.2)', overflow: 'hidden' }}>
-              <div style={{ height: '100%', width: `${pct * 100}%`, borderRadius: 99, background: 'linear-gradient(90deg,#fff,#dde8ff)', transition: 'width .9s cubic-bezier(.3,.9,.3,1)' }} />
+              <div style={{ height: '100%', width: `${pct * 100}%`, borderRadius: 99, background: 'linear-gradient(90deg,var(--lime),var(--cyan))', transition: 'width .9s cubic-bezier(.3,.9,.3,1)' }} />
             </div>
             <div style={{ marginTop: 8, fontSize: 12.5, color: 'rgba(255,255,255,.72)', fontWeight: 500 }}>
               {remaining > 0
@@ -91,9 +153,9 @@ function Home({ store, actions, setTab }) {
       <div className="pad">
         <SectionHead title="Today" />
         <div style={{ display: 'flex', gap: 12 }}>
-          <Stat icon="bolt" value={todayCredits.toLocaleString()} label="Credits earned" color="#1d56e8" />
+          <Stat icon="bolt" value={todayCredits.toLocaleString()} label="Credits earned" color="var(--lime)" />
           <Stat icon="flame" value={todayCals.toLocaleString()} label="Calories" color="#e8932a" />
-          <Stat icon="activity" value={today.length} label="Activities" color="#15b36b" />
+          <Stat icon="route" value={todayKm.toFixed(1)} label="Kilometers" color="var(--cyan)" />
         </div>
       </div>
 
@@ -111,6 +173,33 @@ function Home({ store, actions, setTab }) {
           <span>{justEarned.title} synced · <b className="num">+{justEarned.credits}</b> credits earned!</span>
         </div>
       )}
+    </div>
+  );
+}
+
+function HomeMetric({ icon, label, value, unit, fill, hot }) {
+  return (
+    <div style={{ borderRadius: 20, background: 'rgba(255,255,255,.045)', border: '1px solid var(--line)', padding: 13 }}>
+      <div className="between">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--ink-3)', fontSize: 12, fontWeight: 700 }}>
+          <UI_Icon name={icon} size={14} color={hot ? 'var(--amber)' : 'var(--lime)'} /> {label}
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <span className="num" style={{ fontSize: 24, fontWeight: 500, color: '#fff' }}>{value}</span>
+          <div style={{ fontSize: 10.5, color: 'var(--ink-4)', fontWeight: 600 }}>{unit}</div>
+        </div>
+      </div>
+      <MiniBars fill={fill} hot={hot} />
+    </div>
+  );
+}
+
+function MiniBars({ fill = 5, hot }) {
+  return (
+    <div className="metric-bars" style={{ marginTop: 14 }}>
+      {Array.from({ length: 10 }).map((_, i) => (
+        <span key={i} className={i < fill ? (hot && i > fill - 3 ? 'hot' : 'on') : ''} style={{ height: 7 + (i % 5) * 4 }} />
+      ))}
     </div>
   );
 }
@@ -145,12 +234,21 @@ function ActivityRow({ a }) {
 function Activity({ store }) {
   const M = window.M2E;
   const [filter, setFilter] = React.useState('all');
+  const [source, setSource] = React.useState('all');
+  const [period, setPeriod] = React.useState('30d');
   const types = ['all', ...Array.from(new Set(store.activities.map(a => a.type)))];
-  const list = filter === 'all' ? store.activities : store.activities.filter(a => a.type === filter);
+  const sources = ['all', ...Array.from(new Set(store.activities.map(a => a.source)))];
+  const days = period === '7d' ? 7 : period === '30d' ? 30 : 365;
+  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+  const list = store.activities
+    .filter(a => filter === 'all' || a.type === filter)
+    .filter(a => source === 'all' || a.source === source)
+    .filter(a => new Date(a.date).getTime() >= cutoff);
 
-  const totalCredits = store.activities.reduce((s, a) => s + a.credits, 0);
-  const totalCals = store.activities.reduce((s, a) => s + a.calories, 0);
-  const totalMin = store.activities.reduce((s, a) => s + a.durationMin, 0);
+  const totalCredits = list.reduce((s, a) => s + a.credits, 0);
+  const totalCals = list.reduce((s, a) => s + a.calories, 0);
+  const totalMin = list.reduce((s, a) => s + a.durationMin, 0);
+  const totalKm = list.reduce((s, a) => s + (a.distanceKm || 0), 0);
 
   // group by day label
   const groups = {};
@@ -164,12 +262,38 @@ function Activity({ store }) {
       <div className="appbar"><div><h1>Activity</h1><div className="sub">Every workout you’ve logged</div></div></div>
 
       <div className="pad">
+        <div className="route-card">
+          <div className="route-grid" />
+          <svg className="route-svg" viewBox="0 0 260 150" preserveAspectRatio="none">
+            <path d="M28 105 H82 V72 H116 V108 H154 V46 H210 L232 24" fill="none" stroke="rgba(200,255,89,.3)" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M28 105 H82 V72 H116 V108 H154 V46 H210 L232 24" fill="none" stroke="rgba(200,255,89,.95)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="28" cy="105" r="10" fill="var(--lime)" opacity=".9" />
+            <circle cx="232" cy="24" r="12" fill="var(--lime)" />
+          </svg>
+          <div style={{ position: 'relative', zIndex: 1 }}>
+            <span className="glass-pill"><UI_Icon name="route" size={13} color="var(--lime)" /> Activity route</span>
+          </div>
+          <div className="route-stats">
+            <div>
+              <div className="display-title" style={{ fontSize: 44 }}>{Math.floor(totalMin / 60)}:{String(totalMin % 60).padStart(2, '0')}</div>
+              <div style={{ color: 'var(--ink-3)', fontSize: 12, marginTop: 2 }}>Active time</div>
+            </div>
+            <div style={{ display: 'flex', gap: 16, textAlign: 'center' }}>
+              <RouteStat icon="bolt" value={totalCredits.toLocaleString()} label="Kcal" color="var(--lime)" />
+              <RouteStat icon="mapPin" value={totalKm.toFixed(1)} label="Km" color="var(--amber)" />
+              <RouteStat icon="heart" value="108" label="Bpm" color="var(--rose)" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="pad">
         <div className="card card-pad" style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <ActivityTotal icon="bolt" value={totalCredits.toLocaleString()} label="Credits" color="#1d56e8" />
+          <ActivityTotal icon="bolt" value={totalCredits.toLocaleString()} label="Credits" color="var(--lime)" />
           <div style={{ width: 1, background: 'var(--line)' }} />
           <ActivityTotal icon="flame" value={totalCals.toLocaleString()} label="Calories" color="#e8932a" />
           <div style={{ width: 1, background: 'var(--line)' }} />
-          <ActivityTotal icon="clock" value={`${Math.floor(totalMin / 60)}h ${totalMin % 60}m`} label="Active time" color="#15b36b" />
+          <ActivityTotal icon="clock" value={`${Math.floor(totalMin / 60)}h ${totalMin % 60}m`} label="Active time" color="var(--cyan)" />
         </div>
       </div>
 
@@ -179,6 +303,24 @@ function Activity({ store }) {
           <button key={t} className={'chip' + (filter === t ? ' active' : '')} onClick={() => setFilter(t)}>
             {t !== 'all' && <UI_Icon name={M.ACT[t].icon} size={15} sw={2.2} />}
             {t === 'all' ? 'All' : M.ACT[t].label}
+          </button>
+        ))}
+      </div>
+      <div className="chip-scroll" style={{ paddingTop: 10 }}>
+        {[
+          ['7d', '7 days'],
+          ['30d', '30 days'],
+          ['365d', 'All year'],
+        ].map(([k, label]) => (
+          <button key={k} className={'chip' + (period === k ? ' active' : '')} onClick={() => setPeriod(k)}>
+            <UI_Icon name="calendar" size={14} /> {label}
+          </button>
+        ))}
+      </div>
+      <div className="chip-scroll" style={{ paddingTop: 10 }}>
+        {sources.map(s => (
+          <button key={s} className={'chip' + (source === s ? ' active' : '')} onClick={() => setSource(s)}>
+            <UI_Icon name="watch" size={14} /> {s === 'all' ? 'All devices' : s}
           </button>
         ))}
       </div>
@@ -204,6 +346,16 @@ function ActivityTotal({ icon, value, label, color }) {
       <UI_Icon name={icon} size={20} color={color} />
       <div className="num" style={{ fontSize: 18, fontWeight: 700 }}>{value}</div>
       <div style={{ fontSize: 11.5, color: 'var(--ink-3)', fontWeight: 500 }}>{label}</div>
+    </div>
+  );
+}
+
+function RouteStat({ icon, value, label, color }) {
+  return (
+    <div>
+      <UI_Icon name={icon} size={15} color={color} />
+      <div className="num" style={{ fontSize: 15, fontWeight: 700, color: '#fff', marginTop: 4 }}>{value}</div>
+      <div style={{ fontSize: 10.5, color: 'var(--ink-3)', fontWeight: 600 }}>{label}</div>
     </div>
   );
 }
@@ -242,10 +394,12 @@ function Profile({ store, actions }) {
   const workouts = store.activities.filter(a => a.type !== 'steps').length;
   const [notif, setNotif] = React.useState(true);
   const [page, setPage] = React.useState(null);
+  const demo = { ...M.DEFAULT_DEMOGRAPHICS, ...(store.user.demographics || {}) };
 
   const settings = [
     { icon: 'watch', label: 'Connected device', detail: store.user.device || 'None', color: '#1d56e8', page: 'device' },
     { icon: 'target', label: 'Reward goal', detail: `$${store.user.goalValue} card`, color: '#15b36b', page: 'goal' },
+    { icon: 'users', label: 'Demographics', detail: `${demo.ageRange} - ${demo.fitnessLevel}`, color: '#54d9ff', page: 'demographics' },
     { icon: 'bell', label: 'Notifications', toggle: true, color: '#e8932a' },
     { icon: 'shield', label: 'Privacy & data', detail: '', color: '#7c3aed', page: 'privacy' },
     { icon: 'info', label: 'Help & support', detail: '', color: '#0ea5b7', page: 'help' },
@@ -322,17 +476,20 @@ function ProfileDetail({ page, store, actions, onBack }) {
   const titles = {
     device: 'Connected device',
     goal: 'Reward goal',
+    demographics: 'Demographics',
     privacy: 'Privacy & data',
     help: 'Help & support',
   };
   const goalCredits = store.user.goalValue * M.CREDITS_PER_DOLLAR;
   const goalPct = Math.min(store.credits / goalCredits, 1);
   const lastActivity = store.activities[0];
+  const demo = { ...M.DEFAULT_DEMOGRAPHICS, ...(store.user.demographics || {}) };
+  const setDemo = (patch) => actions.setUser({ demographics: { ...demo, ...patch } });
 
   return (
     <div className="screen scroll-pad fade-in" style={{ background: 'var(--bg)' }}>
       <div className="appbar" style={{ gap: 12, justifyContent: 'flex-start' }}>
-        <button onClick={onBack} style={{ width: 40, height: 40, borderRadius: 12, border: 'none', background: '#fff', boxShadow: 'var(--shadow-sm)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button onClick={onBack} style={{ width: 40, height: 40, borderRadius: 12, border: 'none', background: 'rgba(255,255,255,.06)', boxShadow: 'var(--shadow-sm)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <UI_Icon name="chevL" size={20} color="var(--ink)" />
         </button>
         <div>
@@ -385,6 +542,44 @@ function ProfileDetail({ page, store, actions, onBack }) {
         </div>
       )}
 
+      {page === 'demographics' && (
+        <div className="pad stack" style={{ gap: 14 }}>
+          <div className="card card-pad">
+            <div className="between" style={{ marginBottom: 14 }}>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 17 }}>Reward profile</div>
+                <div style={{ fontSize: 12.5, color: 'var(--ink-3)', fontWeight: 500, marginTop: 2 }}>Used to personalize existing rewards and insights.</div>
+              </div>
+              <div style={{ width: 42, height: 42, borderRadius: 14, background: 'var(--lime-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <UI_Icon name="users" size={21} color="var(--lime)" />
+              </div>
+            </div>
+            <div className="option-grid">
+              <DemographicSelect title="Age" value={demo.ageRange} options={M.DEMOGRAPHIC_OPTIONS.ageRange} onPick={v => setDemo({ ageRange: v })} />
+              <DemographicSelect title="Gender" value={demo.gender} options={M.DEMOGRAPHIC_OPTIONS.gender} onPick={v => setDemo({ gender: v })} />
+              <DemographicSelect title="Region" value={demo.region} options={M.DEMOGRAPHIC_OPTIONS.region} onPick={v => setDemo({ region: v })} />
+              <DemographicSelect title="Fitness" value={demo.fitnessLevel} options={M.DEMOGRAPHIC_OPTIONS.fitnessLevel} onPick={v => setDemo({ fitnessLevel: v })} />
+              <DemographicSelect title="Goal" value={demo.goalStyle} options={M.DEMOGRAPHIC_OPTIONS.goalStyle} onPick={v => setDemo({ goalStyle: v })} />
+            </div>
+          </div>
+
+          <div className="card card-pad">
+            <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>Interests</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {M.DEMOGRAPHIC_OPTIONS.interests.map(tag => {
+                const on = demo.interests.includes(tag);
+                return (
+                  <button key={tag} className={'chip' + (on ? ' active' : '')} onClick={() => {
+                    const next = on ? demo.interests.filter(t => t !== tag) : [...demo.interests, tag];
+                    setDemo({ interests: next });
+                  }}>{tag}</button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
       {page === 'privacy' && (
         <div className="pad stack" style={{ gap: 14 }}>
           <div className="card" style={{ padding: '6px 16px' }}>
@@ -429,6 +624,28 @@ function ProfileLine({ icon, label, value, bare }) {
 
   if (bare) return <div className="row">{inner}</div>;
   return <div className="card card-pad" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>{inner}</div>;
+}
+
+function DemographicSelect({ title, value, options, onPick }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div className="option-tile" onClick={() => setOpen(o => !o)}>
+      <div style={{ fontSize: 11.5, color: 'var(--ink-3)', fontWeight: 700, textTransform: 'uppercase' }}>{title}</div>
+      <div className="between" style={{ marginTop: 8 }}>
+        <div style={{ fontSize: 15, fontWeight: 700, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</div>
+        <UI_Icon name={open ? 'chevD' : 'chevR'} size={16} color="var(--lime)" />
+      </div>
+      {open && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+          {options.map(opt => (
+            <button key={opt} className={'chip' + (value === opt ? ' active' : '')} onClick={(e) => { e.stopPropagation(); onPick(opt); setOpen(false); }}>
+              {opt}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 Object.assign(window, { Home, Activity, Profile, ActivityRow });

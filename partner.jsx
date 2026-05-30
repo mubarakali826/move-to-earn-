@@ -81,9 +81,9 @@ function PartnerDash({ p, setTab }) {
       {/* KPI grid */}
       <div className="pad" style={{ marginTop: 14 }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          <KPI icon="gift" value={p.issued.toLocaleString()} label="Cards issued" color="#1d56e8" trend="+12% this month" />
+          <KPI icon="gift" value={p.issued.toLocaleString()} label="Cards issued" color="var(--lime)" trend="+12% this month" />
           <KPI icon="checkCircle" value={p.redeemed.toLocaleString()} label="Cards redeemed" color="#15b36b" trend="+8% this month" />
-          <KPI icon="target" value={rate + '%'} label="Redemption rate" color="#7c3aed" trend="Above avg" />
+          <KPI icon="target" value={rate + '%'} label="Redemption rate" color="var(--violet)" trend="Above avg" />
           <KPI icon="wallet" value={p.inventory} label="Codes in stock" color={p.inventory < 25 ? '#e8932a' : '#0ea5b7'} trend={p.inventory < 25 ? 'Low — top up' : 'Healthy'} warn={p.inventory < 25} />
         </div>
       </div>
@@ -125,6 +125,17 @@ function PartnerDash({ p, setTab }) {
         </div>
       </div>
 
+      <div className="pad">
+        <window.SectionHead title="Audience demographics" />
+        <div className="card card-pad">
+          <AudienceBlock title="Age mix" rows={p.audience.age} />
+          <div className="divider" style={{ margin: '16px 0' }} />
+          <AudienceBlock title="Region" rows={p.audience.region} />
+          <div className="divider" style={{ margin: '16px 0' }} />
+          <AudienceBlock title="Activity type" rows={p.audience.activity} />
+        </div>
+      </div>
+
       {/* recent */}
       <div className="pad">
         <window.SectionHead title="Recent redemptions" />
@@ -162,6 +173,24 @@ function KPI({ icon, value, label, color, trend, warn }) {
       <div className="num" style={{ fontSize: 25, fontWeight: 700, lineHeight: 1 }}>{value}</div>
       <div style={{ fontSize: 12.5, color: 'var(--ink-3)', fontWeight: 600 }}>{label}</div>
       <div style={{ fontSize: 11.5, fontWeight: 600, color: warn ? 'var(--amber)' : color }}>{trend}</div>
+    </div>
+  );
+}
+
+function AudienceBlock({ title, rows }) {
+  const max = Math.max(...rows.map(r => r.value), 1);
+  return (
+    <div>
+      <div style={{ fontWeight: 700, fontSize: 14.5, marginBottom: 11 }}>{title}</div>
+      <div className="audience-bars">
+        {rows.map(r => (
+          <div className="audience-line" key={r.label}>
+            <span>{r.label}</span>
+            <div className="bar"><span style={{ width: `${Math.max(8, (r.value / max) * 100)}%` }} /></div>
+            <span className="num" style={{ textAlign: 'right', color: '#fff' }}>{r.value}%</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

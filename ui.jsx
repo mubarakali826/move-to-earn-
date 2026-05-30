@@ -11,12 +11,12 @@ function Ring({ size = 168, stroke = 14, pct = 0, track = '#dde8ff', children, g
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
         <defs>
           <linearGradient id="ringg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#3b74ff"/><stop offset="1" stopColor="#1641c4"/>
+            <stop offset="0" stopColor="#dfff88"/><stop offset="1" stopColor="#9fee38"/>
           </linearGradient>
         </defs>
         <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={track} strokeWidth={stroke}/>
         <circle cx={size/2} cy={size/2} r={r} fill="none"
-          stroke={gradient ? 'url(#ringg)' : '#1d56e8'} strokeWidth={stroke} strokeLinecap="round"
+          stroke={gradient ? 'url(#ringg)' : '#c8ff59'} strokeWidth={stroke} strokeLinecap="round"
           strokeDasharray={circ} strokeDashoffset={off}
           style={{ transition: 'stroke-dashoffset .9s cubic-bezier(.3,.9,.3,1)' }}/>
       </svg>
@@ -76,7 +76,7 @@ function TabBar({ tab, setTab }) {
 /* small stat block */
 function Stat({ icon, value, label, color = 'var(--blue-600)', mono = true }) {
   return (
-    <div className="card card-pad" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className="card card-pad" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
       <div style={{ width: 34, height: 34, borderRadius: 10, background: color + '16', color,
         display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={19} color={color} />
@@ -132,9 +132,9 @@ function Avatar({ name, size = 52 }) {
   const initials = name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
   return (
     <div style={{ width: size, height: size, borderRadius: '50%', flexShrink: 0,
-      background: 'linear-gradient(135deg,#3b74ff,#1641c4)', color: '#fff',
+      background: 'linear-gradient(135deg,#dfff88,#7dbd23)', color: '#071005',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontWeight: 700, fontSize: size * 0.36, boxShadow: 'var(--shadow-blue)' }}>
+      fontWeight: 800, fontSize: size * 0.36, boxShadow: 'var(--shadow-blue)' }}>
       {initials}
     </div>
   );

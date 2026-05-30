@@ -38,7 +38,7 @@ function App() {
   const finishOnboarding = () => { setState(s => ({ ...s, onboarded: true, role: 'user' })); setScreen('user'); setTab('home'); };
   actions.finishOnboarding = finishOnboarding;
 
-  const dark = screen === 'splash' || screen === 'slides';
+  const dark = true;
 
   let body;
   if (screen === 'splash') body = <Splash go={setScreen} />;
@@ -64,7 +64,7 @@ function App() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, background: 'radial-gradient(120% 100% at 50% 0%, #eaf0fb, #dbe5f6)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, background: 'linear-gradient(180deg,#1d1f1a,#050605)' }}>
       <IOSDevice dark={dark}>
         <div className="m2e">{body}</div>
       </IOSDevice>

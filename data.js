@@ -3,6 +3,41 @@
   // 100 credits = $1.00
   const CREDITS_PER_DOLLAR = 100;
   const STORE_KEY = 'm2e_state_v1';
+  const DEFAULT_DEMOGRAPHICS = {
+    ageRange: '25-34',
+    gender: 'Prefer not to say',
+    region: 'Urban',
+    fitnessLevel: 'Active',
+    goalStyle: 'Gift cards',
+    interests: ['Running', 'Wellness', 'Coffee'],
+  };
+  const DEMOGRAPHIC_OPTIONS = {
+    ageRange: ['18-24', '25-34', '35-44', '45-54', '55+'],
+    gender: ['Woman', 'Man', 'Non-binary', 'Prefer not to say'],
+    region: ['Urban', 'Suburban', 'Rural', 'Campus'],
+    fitnessLevel: ['Getting started', 'Active', 'Performance', 'Recovery focused'],
+    goalStyle: ['Gift cards', 'Travel perks', 'Sport gear', 'Food rewards'],
+    interests: ['Running', 'Cycling', 'Gym', 'Yoga', 'Walking', 'Wellness', 'Coffee', 'Tech'],
+  };
+  const DEFAULT_AUDIENCE = {
+    age: [
+      { label: '18-24', value: 18 },
+      { label: '25-34', value: 42 },
+      { label: '35-44', value: 25 },
+      { label: '45+', value: 15 },
+    ],
+    region: [
+      { label: 'Urban', value: 54 },
+      { label: 'Suburban', value: 31 },
+      { label: 'Campus', value: 15 },
+    ],
+    activity: [
+      { label: 'Run', value: 36 },
+      { label: 'Gym', value: 24 },
+      { label: 'Walk', value: 22 },
+      { label: 'Ride', value: 18 },
+    ],
+  };
 
   // ---------- helpers ----------
   const pad = (n) => String(n).padStart(2, '0');
@@ -43,7 +78,7 @@
     swim:  { label: 'Swim',          icon: 'swim',  calPerMin: 10, color: '#0284c7' },
     steps: { label: 'Daily Steps',   icon: 'steps', calPerMin: 0,  color: '#44516b' },
   };
-  const SOURCES = ['Apple Watch', 'Fitbit', 'Garmin', 'Strava'];
+  const SOURCES = ['Apple Watch', 'Fitbit', 'Garmin', 'Strava', 'Google Fit', 'Samsung Health', 'WHOOP'];
   const creditsFromCalories = (cal) => Math.round(cal); // 1 credit per kcal burned
 
   function makeActivity({ type, day, h, m, durationMin, distanceKm, steps, source }) {
@@ -106,6 +141,10 @@
     { id: 'apple',     name: 'Apple',         cat: 'Tech',         bg: '#1d1d1f', fg: '#ffffff', tiles: [25, 50, 100] },
     { id: 'airbnb',    name: 'Airbnb',        cat: 'Travel',       bg: '#ff5a5f', fg: '#ffffff', tiles: [50, 100] },
     { id: 'rei',       name: 'REI Co-op',     cat: 'Sport',        bg: '#005343', fg: '#ffffff', tiles: [25, 50] },
+    { id: 'adidas',    name: 'Adidas',        cat: 'Sport',        bg: '#111111', fg: '#ffffff', tiles: [25, 50, 100] },
+    { id: 'netflix',   name: 'Netflix',       cat: 'Entertain',    bg: '#e50914', fg: '#ffffff', tiles: [15, 25, 50] },
+    { id: 'chipotle',  name: 'Chipotle',      cat: 'Food & Drink', bg: '#451400', fg: '#f7d8ad', tiles: [10, 25, 50] },
+    { id: 'wholefoods',name: 'Whole Foods',   cat: 'Food & Drink', bg: '#00674b', fg: '#ffffff', tiles: [25, 50, 100] },
   ];
   const CATS = ['All', 'Sport', 'Shopping', 'Food & Drink', 'Travel', 'Entertain', 'Beauty', 'Tech'];
 
@@ -125,7 +164,7 @@
     return {
       role: null,                 // 'user' | 'partner' | null
       onboarded: false,
-      user: { name: 'Alex Rivera', email: 'alex@example.com', device: 'Apple Watch', joined: daysAgo(34, 10, 0), goalValue: 50 },
+      user: { name: 'Alex Rivera', email: 'alex@example.com', device: 'Apple Watch', joined: daysAgo(34, 10, 0), goalValue: 50, demographics: { ...DEFAULT_DEMOGRAPHICS } },
       credits: earned - spent,
       lifetimeEarned: earned,
       activities: acts,
@@ -137,6 +176,7 @@
         inventory: 18,      // unused codes on hand
         issued: 1284, redeemed: 947,
         budgetMonthly: 5000, budgetUsed: 3120,
+        audience: DEFAULT_AUDIENCE,
         recent: [
           { id: uid(), value: 25, status: 'redeemed', date: daysAgo(0, 14, 2), user: 'j.kim' },
           { id: uid(), value: 10, status: 'issued',   date: daysAgo(0, 11, 40), user: 's.patel' },
@@ -148,11 +188,25 @@
     };
   }
 
+  function normalizeState(s) {
+    return {
+      ...s,
+      user: {
+        ...(s.user || {}),
+        demographics: { ...DEFAULT_DEMOGRAPHICS, ...((s.user && s.user.demographics) || {}) },
+      },
+      partner: {
+        ...(s.partner || {}),
+        audience: { ...DEFAULT_AUDIENCE, ...((s.partner && s.partner.audience) || {}) },
+      },
+    };
+  }
+
   // ---------- persistence ----------
   function load() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) return normalizeState(JSON.parse(raw));
     } catch (e) {}
     return freshState();
   }
@@ -162,7 +216,7 @@
   function reset() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
 
   window.M2E = {
-    CREDITS_PER_DOLLAR, ACT, SOURCES, BRANDS, CATS,
+    CREDITS_PER_DOLLAR, ACT, SOURCES, BRANDS, CATS, DEFAULT_DEMOGRAPHICS, DEMOGRAPHIC_OPTIONS,
     genCode, uid, fmtDate, dollars, fmt$, daysAgo,
     makeActivity, randomWorkout, freshState, load, save, reset,
   };
